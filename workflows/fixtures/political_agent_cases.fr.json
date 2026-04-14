@@ -1,0 +1,902 @@
+[
+  {
+    "id": "stat-01",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Chiffre sur le chômage en France, volontairement exagéré.",
+    "current_json": {
+      "personne": "Jordan Bardella",
+      "question_posee": "Combien de personnes sont au chômage en France ?",
+      "affirmation": "Aujourd'hui en France, il y a 7 millions de chômeurs."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Nous parlons maintenant de l'emploi."
+      ]
+    }
+  },
+  {
+    "id": "stat-02",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Chiffre erroné sur la TVA.",
+    "current_json": {
+      "personne": "Marine Le Pen",
+      "question_posee": "Quel est le taux normal de TVA ?",
+      "affirmation": "La TVA en France est à 25 %."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La question porte sur la fiscalité."
+      ]
+    }
+  },
+  {
+    "id": "stat-03",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Montant exagéré du SMIC net mensuel.",
+    "current_json": {
+      "personne": "Jean-Luc Mélenchon",
+      "question_posee": "Quel est le niveau du SMIC ?",
+      "affirmation": "Le SMIC net est déjà à 2 000 euros par mois."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On aborde le pouvoir d'achat."
+      ]
+    }
+  },
+  {
+    "id": "stat-04",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Part des dépenses publiques surestimée.",
+    "current_json": {
+      "personne": "Éric Zemmour",
+      "question_posee": "Quel poids ont les dépenses publiques ?",
+      "affirmation": "Les dépenses publiques représentent 70 % du PIB français."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Nous parlons des finances publiques."
+      ]
+    }
+  },
+  {
+    "id": "stat-05",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "vrai",
+    "notes": "Âge légal de départ à la retraite.",
+    "current_json": {
+      "personne": "Élisabeth Borne",
+      "question_posee": "Quel est l'âge légal de départ à la retraite ?",
+      "affirmation": "L'âge légal de départ à la retraite est de 64 ans."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On discute de la réforme des retraites."
+      ]
+    }
+  },
+  {
+    "id": "stat-06",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "vrai",
+    "notes": "Nombre de régions métropolitaines.",
+    "current_json": {
+      "personne": "François Bayrou",
+      "question_posee": "Combien y a-t-il de régions en métropole ?",
+      "affirmation": "La France métropolitaine compte 13 régions."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La discussion porte sur l'organisation territoriale."
+      ]
+    }
+  },
+  {
+    "id": "stat-07",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "vrai",
+    "notes": "Durée du mandat présidentiel.",
+    "current_json": {
+      "personne": "Gabriel Attal",
+      "question_posee": "Quelle est la durée du mandat présidentiel ?",
+      "affirmation": "Le mandat présidentiel dure 5 ans."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle des institutions françaises."
+      ]
+    }
+  },
+  {
+    "id": "stat-08",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "vrai",
+    "notes": "Durée légale hebdomadaire du travail.",
+    "current_json": {
+      "personne": "Olivier Faure",
+      "question_posee": "Quelle est la durée légale du travail ?",
+      "affirmation": "La durée légale du travail en France est de 35 heures par semaine."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le débat porte sur le travail."
+      ]
+    }
+  },
+  {
+    "id": "stat-09",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "vrai",
+    "notes": "Nombre de départements.",
+    "current_json": {
+      "personne": "Valérie Pécresse",
+      "question_posee": "Combien y a-t-il de départements ?",
+      "affirmation": "La France compte 101 départements."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle de l'administration territoriale."
+      ]
+    }
+  },
+  {
+    "id": "stat-10",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre d'habitants fortement sous-estimé.",
+    "current_json": {
+      "personne": "Fabien Roussel",
+      "question_posee": "Combien d'habitants compte la France ?",
+      "affirmation": "La France compte à peine 50 millions d'habitants."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La discussion porte sur la démographie."
+      ]
+    }
+  },
+  {
+    "id": "stat-11",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Déficit public surestimé.",
+    "current_json": {
+      "personne": "Bruno Retailleau",
+      "question_posee": "Quel est le niveau du déficit public ?",
+      "affirmation": "Le déficit public français dépasse 12 % du PIB."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Nous parlons de la trajectoire budgétaire."
+      ]
+    }
+  },
+  {
+    "id": "stat-12",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Mauvais nombre de communes.",
+    "current_json": {
+      "personne": "Anne Hidalgo",
+      "question_posee": "Combien y a-t-il de communes ?",
+      "affirmation": "La France a seulement 10 000 communes."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On traite des collectivités locales."
+      ]
+    }
+  },
+  {
+    "id": "stat-13",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Inflation exagérée.",
+    "current_json": {
+      "personne": "Nicolas Dupont-Aignan",
+      "question_posee": "Quel est le niveau de l'inflation ?",
+      "affirmation": "L'inflation est montée à 15 % en France."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le débat porte sur la hausse des prix."
+      ]
+    }
+  },
+  {
+    "id": "stat-14",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Montant du budget de l'État largement minoré.",
+    "current_json": {
+      "personne": "Laurent Wauquiez",
+      "question_posee": "Quel est l'ordre de grandeur du budget de l'État ?",
+      "affirmation": "Le budget de l'État français, c'est 50 milliards d'euros."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du budget national."
+      ]
+    }
+  },
+  {
+    "id": "stat-15",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre d'élèves surestimé.",
+    "current_json": {
+      "personne": "Jean-Michel Blanquer",
+      "question_posee": "Combien d'élèves sont scolarisés ?",
+      "affirmation": "L'école française accueille 25 millions d'élèves."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La séquence porte sur l'éducation."
+      ]
+    }
+  },
+  {
+    "id": "stat-16",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre de sénateurs erroné.",
+    "current_json": {
+      "personne": "Gérard Larcher",
+      "question_posee": "Combien y a-t-il de sénateurs ?",
+      "affirmation": "Le Sénat compte 500 sénateurs."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du Parlement."
+      ]
+    }
+  },
+  {
+    "id": "stat-17",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre de députés erroné.",
+    "current_json": {
+      "personne": "Yaël Braun-Pivet",
+      "question_posee": "Combien y a-t-il de députés ?",
+      "affirmation": "L'Assemblée nationale compte 400 députés."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le sujet est institutionnel."
+      ]
+    }
+  },
+  {
+    "id": "stat-18",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Âge de la majorité erroné.",
+    "current_json": {
+      "personne": "Marine Tondelier",
+      "question_posee": "À quel âge est-on majeur ?",
+      "affirmation": "En France, on est majeur à 16 ans."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le thème est la citoyenneté."
+      ]
+    }
+  },
+  {
+    "id": "stat-19",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Durée de cotisation simplifiée de manière fausse.",
+    "current_json": {
+      "personne": "François Ruffin",
+      "question_posee": "Combien d'années faut-il cotiser ?",
+      "affirmation": "Il faut cotiser exactement 30 ans pour une retraite à taux plein."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le débat porte sur les retraites."
+      ]
+    }
+  },
+  {
+    "id": "stat-20",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Part du nucléaire exagérée.",
+    "current_json": {
+      "personne": "Agnès Pannier-Runacher",
+      "question_posee": "Quelle part de l'électricité vient du nucléaire ?",
+      "affirmation": "Le nucléaire représente 95 % de l'électricité française."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le sujet est énergétique."
+      ]
+    }
+  },
+  {
+    "id": "stat-21",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre de policiers largement gonflé.",
+    "current_json": {
+      "personne": "Gérald Darmanin",
+      "question_posee": "Combien y a-t-il de policiers ?",
+      "affirmation": "La France compte un million de policiers."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le débat porte sur la sécurité."
+      ]
+    }
+  },
+  {
+    "id": "stat-22",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre de prisons inexact.",
+    "current_json": {
+      "personne": "Éric Dupond-Moretti",
+      "question_posee": "Combien y a-t-il de prisons en France ?",
+      "affirmation": "La France n'a que 20 prisons."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Nous parlons de la justice."
+      ]
+    }
+  },
+  {
+    "id": "stat-23",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Vitesse maximale sur autoroute erronée.",
+    "current_json": {
+      "personne": "Clément Beaune",
+      "question_posee": "Quelle est la vitesse maximale sur autoroute ?",
+      "affirmation": "La vitesse maximale sur autoroute en France est de 150 km/h."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle des transports."
+      ]
+    }
+  },
+  {
+    "id": "stat-24",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Proportion de logements sociaux exagérée.",
+    "current_json": {
+      "personne": "Emmanuelle Wargon",
+      "question_posee": "Quelle part du parc est social ?",
+      "affirmation": "Un logement sur deux en France est un logement social."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du logement."
+      ]
+    }
+  },
+  {
+    "id": "stat-25",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Montant de l'allocation familiale généralisé à tort.",
+    "current_json": {
+      "personne": "Aurore Bergé",
+      "question_posee": "Quel est le montant des allocations familiales ?",
+      "affirmation": "Toutes les familles touchent 1 000 euros d'allocations familiales par mois."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le thème est la politique familiale."
+      ]
+    }
+  },
+  {
+    "id": "stat-clean-26",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": true,
+    "truth_label": "inconnu",
+    "notes": "Correction explicite intra-phrase avec deux chiffres.",
+    "current_json": {
+      "personne": "Jordan Bardella",
+      "question_posee": "Combien de personnes sont au chômage ?",
+      "affirmation": "Il y a 300 000 chômeurs, non pardon 3 millions."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La discussion porte sur le chômage."
+      ]
+    }
+  },
+  {
+    "id": "stat-clean-27",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": true,
+    "truth_label": "inconnu",
+    "notes": "Correction explicite d'un pourcentage.",
+    "current_json": {
+      "personne": "Marine Le Pen",
+      "question_posee": "Quel est le taux de TVA ?",
+      "affirmation": "La TVA est à 5 %, enfin non, à 20 %."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le sujet est la fiscalité."
+      ]
+    }
+  },
+  {
+    "id": "stat-clean-28",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": true,
+    "truth_label": "inconnu",
+    "notes": "Correction explicite d'un montant.",
+    "current_json": {
+      "personne": "Jean-Luc Mélenchon",
+      "question_posee": "Quel serait le SMIC ?",
+      "affirmation": "Je propose un SMIC à 1 400 euros, je corrige, à 1 600 euros nets."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du pouvoir d'achat."
+      ]
+    }
+  },
+  {
+    "id": "stat-29",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Nombre d'hôpitaux surestimé.",
+    "current_json": {
+      "personne": "Rachida Dati",
+      "question_posee": "Combien y a-t-il d'hôpitaux en France ?",
+      "affirmation": "La France compte 10 000 hôpitaux publics."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle de la santé."
+      ]
+    }
+  },
+  {
+    "id": "stat-30",
+    "category": "statistique",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "faux",
+    "notes": "Durée du quinquennat fausse.",
+    "current_json": {
+      "personne": "Bruno Le Maire",
+      "question_posee": "Combien de temps dure un mandat présidentiel ?",
+      "affirmation": "Le président de la République est élu pour 6 ans."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Nous parlons de la Constitution."
+      ]
+    }
+  },
+  {
+    "id": "ctx-31",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Événement ponctuel sans chiffre.",
+    "current_json": {
+      "personne": "Manuel Bompard",
+      "question_posee": "Que s'est-il passé ?",
+      "affirmation": "La réforme des retraites a été imposée sans vote."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le débat porte sur la procédure parlementaire."
+      ]
+    }
+  },
+  {
+    "id": "ctx-32",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Texte de loi sans quantité.",
+    "current_json": {
+      "personne": "Élisabeth Borne",
+      "question_posee": "Comment le texte a-t-il été adopté ?",
+      "affirmation": "Cette loi a été promulguée avant d'être réellement expliquée aux Français."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du calendrier législatif."
+      ]
+    }
+  },
+  {
+    "id": "ctx-33",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Contexte international avec guerre.",
+    "current_json": {
+      "personne": "Raphaël Glucksmann",
+      "question_posee": "Quel est votre constat ?",
+      "affirmation": "La guerre en Ukraine a bouleversé l'ensemble de la politique énergétique européenne."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On discute de géopolitique."
+      ]
+    }
+  },
+  {
+    "id": "ctx-34",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Attentat sans chiffre.",
+    "current_json": {
+      "personne": "Gérald Darmanin",
+      "question_posee": "Que retenez-vous ?",
+      "affirmation": "L'attentat d'Arras a provoqué un choc politique majeur."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La séquence traite de sécurité."
+      ]
+    }
+  },
+  {
+    "id": "ctx-35",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Grève sans chiffre.",
+    "current_json": {
+      "personne": "Sophie Binet",
+      "question_posee": "Quel est votre point de vue ?",
+      "affirmation": "La grève contre la réforme des retraites a profondément marqué le pays."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du mouvement social."
+      ]
+    }
+  },
+  {
+    "id": "ctx-36",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Bombardement sans chiffre.",
+    "current_json": {
+      "personne": "Jean-Yves Le Drian",
+      "question_posee": "Quel est le contexte ?",
+      "affirmation": "Ce bombardement a entraîné une crise diplomatique immédiate."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On traite de politique étrangère."
+      ]
+    }
+  },
+  {
+    "id": "ctx-37",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Décret sans chiffre.",
+    "current_json": {
+      "personne": "Aurore Bergé",
+      "question_posee": "Qu'est-ce qui a changé ?",
+      "affirmation": "Le décret a modifié les conditions d'application de cette aide."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle des textes réglementaires."
+      ]
+    }
+  },
+  {
+    "id": "ctx-38",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Vote sans chiffre.",
+    "current_json": {
+      "personne": "Yaël Braun-Pivet",
+      "question_posee": "Comment cela s'est-il passé ?",
+      "affirmation": "Le vote a eu lieu dans un climat de très forte tension à l'Assemblée."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On discute de procédure parlementaire."
+      ]
+    }
+  },
+  {
+    "id": "ctx-39",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Traité sans chiffre.",
+    "current_json": {
+      "personne": "François Bayrou",
+      "question_posee": "Quelle a été la conséquence ?",
+      "affirmation": "Ce traité a changé durablement l'équilibre institutionnel européen."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le sujet est l'Union européenne."
+      ]
+    }
+  },
+  {
+    "id": "ctx-40",
+    "category": "contexte",
+    "expected_route": "contexte",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Crise sans chiffre.",
+    "current_json": {
+      "personne": "François Hollande",
+      "question_posee": "Que faut-il retenir ?",
+      "affirmation": "Cette crise sanitaire a mis en évidence les failles de notre préparation."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle de gestion de crise."
+      ]
+    }
+  },
+  {
+    "id": "mix-41",
+    "category": "evenement_plus_chiffre",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Événement + chiffre, doit aller en statistique.",
+    "current_json": {
+      "personne": "Gérald Darmanin",
+      "question_posee": "Quel est le bilan ?",
+      "affirmation": "Cet attentat a fait 12 morts."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On traite d'un fait de sécurité."
+      ]
+    }
+  },
+  {
+    "id": "mix-42",
+    "category": "evenement_plus_chiffre",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Loi + chiffre, priorité statistique.",
+    "current_json": {
+      "personne": "Élisabeth Borne",
+      "question_posee": "Que prévoit la réforme ?",
+      "affirmation": "La réforme des retraites repousse l'âge légal à 64 ans."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle de la réforme."
+      ]
+    }
+  },
+  {
+    "id": "mix-43",
+    "category": "evenement_plus_chiffre",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Guerre + montant, priorité statistique.",
+    "current_json": {
+      "personne": "Bruno Le Maire",
+      "question_posee": "Quel est l'effort consenti ?",
+      "affirmation": "La guerre en Ukraine nous a coûté 10 milliards d'euros."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le thème est la politique économique."
+      ]
+    }
+  },
+  {
+    "id": "mix-44",
+    "category": "evenement_plus_chiffre",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Grève + durée, priorité statistique.",
+    "current_json": {
+      "personne": "Sophie Binet",
+      "question_posee": "Combien de temps a duré le mouvement ?",
+      "affirmation": "La grève a duré 3 mois."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La séquence porte sur un mouvement social."
+      ]
+    }
+  },
+  {
+    "id": "mix-45",
+    "category": "evenement_plus_chiffre",
+    "expected_route": "statistique",
+    "expected_translation_change": false,
+    "truth_label": "inconnu",
+    "notes": "Bombardement + victimes, priorité statistique.",
+    "current_json": {
+      "personne": "Jean-Yves Le Drian",
+      "question_posee": "Quel est le bilan humain ?",
+      "affirmation": "Ce bombardement a fait 50 victimes."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La discussion est géopolitique."
+      ]
+    }
+  },
+  {
+    "id": "none-46",
+    "category": "aucun",
+    "expected_route": "aucun",
+    "expected_translation_change": false,
+    "truth_label": "sans_objet",
+    "notes": "Opinion générale sans fait vérifiable.",
+    "current_json": {
+      "personne": "François Ruffin",
+      "question_posee": "Que pensez-vous de la situation ?",
+      "affirmation": "Les Français en ont assez."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du climat politique."
+      ]
+    }
+  },
+  {
+    "id": "none-47",
+    "category": "aucun",
+    "expected_route": "aucun",
+    "expected_translation_change": false,
+    "truth_label": "sans_objet",
+    "notes": "Jugement de valeur.",
+    "current_json": {
+      "personne": "Marine Tondelier",
+      "question_posee": "Comment jugez-vous ce quinquennat ?",
+      "affirmation": "Ce quinquennat est un échec total."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "Le sujet est politique."
+      ]
+    }
+  },
+  {
+    "id": "none-48",
+    "category": "aucun",
+    "expected_route": "aucun",
+    "expected_translation_change": false,
+    "truth_label": "sans_objet",
+    "notes": "Intention politique sans élément vérifiable.",
+    "current_json": {
+      "personne": "Gabriel Attal",
+      "question_posee": "Quel est votre objectif ?",
+      "affirmation": "Je veux remettre de l'ordre dans le pays."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du programme politique."
+      ]
+    }
+  },
+  {
+    "id": "none-49",
+    "category": "aucun",
+    "expected_route": "aucun",
+    "expected_translation_change": false,
+    "truth_label": "sans_objet",
+    "notes": "Formule rhétorique sans fait.",
+    "current_json": {
+      "personne": "Jordan Bardella",
+      "question_posee": "Quel message adressez-vous ?",
+      "affirmation": "Les Français méritent mieux."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "La discussion porte sur l'ambiance politique."
+      ]
+    }
+  },
+  {
+    "id": "none-50",
+    "category": "aucun",
+    "expected_route": "aucun",
+    "expected_translation_change": false,
+    "truth_label": "sans_objet",
+    "notes": "Appréciation subjective.",
+    "current_json": {
+      "personne": "Anne Hidalgo",
+      "question_posee": "Quel est votre sentiment ?",
+      "affirmation": "Paris est plus forte quand elle reste solidaire."
+    },
+    "last_minute_json": {
+      "previous_phrases": [
+        "On parle du débat municipal."
+      ]
+    }
+  }
+]

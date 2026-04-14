@@ -8,8 +8,12 @@ from typing import Any
 from urllib.parse import urlparse
 import requests
 from temporalio import activity
-from mistralai import Mistral
 from dotenv import load_dotenv
+
+try:
+    from mistralai import Mistral
+except ImportError:
+    from mistralai.client import Mistral
 
 # --- ASTUCE POUR LE CHEMIN DES CLÉS ---
 # On récupère le chemin du dossier 'workflows'
@@ -29,10 +33,153 @@ else:
 # Initialisation des clients
 client = Mistral(api_key=os.getenv("MISTRAL_API_KEY"))
 
-SOCIAL_BLACKLIST = ["tiktok.com", "facebook.com", "instagram.com", "x.com", "twitter.com"]
+TIER_1_ALLOWED_DOMAINS = {
+    "service-public.fr",
+    "insee.fr",
+    "data.gouv.fr",
+    "vie-publique.fr",
+    "ccomptes.fr",
+    "strategie.gouv.fr",
+    "legifrance.gouv.fr",
+    "assemblee-nationale.fr",
+    "senat.fr",
+    "conseil-etat.fr",
+    "conseil-constitutionnel.fr",
+    "courdecassation.fr",
+    "eur-lex.europa.eu",
+    "inserm.fr",
+    "ansm.sante.fr",
+    "anses.fr",
+    "cnrs.fr",
+    "inria.fr",
+    "cea.fr",
+    "cnes.fr",
+    "archives-ouvertes.fr",
+    "banque-france.fr",
+    "ofce.sciences-po.fr",
+    "cepii.fr",
+    "oecd.org",
+    "worldbank.org",
+    "imf.org",
+}
+TIER_1_ALLOWED_PREFIXES = {
+    "https://ec.europa.eu/eurostat",
+    "http://ec.europa.eu/eurostat",
+}
+TIER_2_ALLOWED_DOMAINS = {
+    "lemonde.fr",
+    "lefigaro.fr",
+    "liberation.fr",
+    "francetvinfo.fr",
+    "radiofrance.fr",
+    "afp.com",
+    "france24.com",
+    "lesechos.fr",
+    "latribune.fr",
+    "challenges.fr",
+    "capital.fr",
+    "bfmbusiness.bfmtv.com",
+    "theconversation.com",
+    "courrierinternational.com",
+    "mediapart.fr",
+    "la-croix.com",
+    "lexpress.fr",
+    "marianne.net",
+    "reporterre.net",
+    "novethic.fr",
+    "aoc.media",
+    "mouvement-europeen.eu",
+}
+TIER_3_ALLOWED_DOMAINS = {
+    "20minutes.fr",
+    "ouest-france.fr",
+    "tf1info.fr",
+    "actu.orange.fr",
+    "actu-juridique.fr",
+    "legifiscal.fr",
+    "dalloz-actualite.fr",
+    "fr.wikipedia.org",
+    "75secondes.fr",
+}
+CONTEXT_EXTRA_ALLOWED_DOMAINS = {
+    "reuters.com",
+    "apnews.com",
+    "bbc.com",
+    "dw.com",
+    "politico.eu",
+    "euronews.com",
+    "nytimes.com",
+    "theguardian.com",
+    "washingtonpost.com",
+    "ft.com",
+    "cnn.com",
+    "npr.org",
+    "elpais.com",
+    "spiegel.de",
+    "ansa.it",
+}
+STATISTICS_EXTRA_ALLOWED_DOMAINS = set()
+BLOCKLIST_DOMAINS = {
+    "tiktok.com",
+    "facebook.com",
+    "instagram.com",
+    "x.com",
+    "twitter.com",
+    "youtube.com",
+    "linkedin.com",
+    "reddit.com",
+    "pinterest.com",
+    "4chan.org",
+}
+ALLOWED_SOURCE_DOMAINS = (
+    TIER_1_ALLOWED_DOMAINS
+    | TIER_2_ALLOWED_DOMAINS
+    | TIER_3_ALLOWED_DOMAINS
+    | CONTEXT_EXTRA_ALLOWED_DOMAINS
+    | STATISTICS_EXTRA_ALLOWED_DOMAINS
+)
+ALLOWED_DOMAINS_BY_CLAIM_TYPE = {
+    "statistique": (
+        TIER_1_ALLOWED_DOMAINS
+        | TIER_2_ALLOWED_DOMAINS
+        | TIER_3_ALLOWED_DOMAINS
+        | STATISTICS_EXTRA_ALLOWED_DOMAINS
+    ),
+    "contexte": (
+        TIER_1_ALLOWED_DOMAINS
+        | TIER_2_ALLOWED_DOMAINS
+        | TIER_3_ALLOWED_DOMAINS
+        | CONTEXT_EXTRA_ALLOWED_DOMAINS
+    ),
+    "coherence": (
+        TIER_1_ALLOWED_DOMAINS
+        | TIER_2_ALLOWED_DOMAINS
+        | TIER_3_ALLOWED_DOMAINS
+        | CONTEXT_EXTRA_ALLOWED_DOMAINS
+    ),
+    "default": ALLOWED_SOURCE_DOMAINS,
+}
 DEFAULT_FACT_CHECK_POST_URL = "http://localhost:8000/api/stream/fact-check"
 MISTRAL_WEB_SEARCH_MODEL = os.getenv(
-    "MISTRAL_WEB_SEARCH_MODEL", "mistral-medium-latest"
+    "MISTRAL_WEB_SEARCH_MODEL", "mistral-large-latest"
+).strip()
+MISTRAL_ANALYSIS_MODEL = os.getenv(
+    "MISTRAL_ANALYSIS_MODEL", "mistral-large-latest"
+).strip()
+MISTRAL_ROUTER_MODEL = os.getenv(
+    "MISTRAL_ROUTER_MODEL", MISTRAL_ANALYSIS_MODEL
+).strip()
+MISTRAL_TRANSLATOR_MODEL = os.getenv(
+    "MISTRAL_TRANSLATOR_MODEL", MISTRAL_ROUTER_MODEL
+).strip()
+MISTRAL_EDITOR_MODEL = os.getenv(
+    "MISTRAL_EDITOR_MODEL", MISTRAL_ANALYSIS_MODEL
+).strip()
+MISTRAL_CORRECTION_MODEL = os.getenv(
+    "MISTRAL_CORRECTION_MODEL", MISTRAL_ANALYSIS_MODEL
+).strip()
+MISTRAL_SOURCE_SELECTION_MODEL = os.getenv(
+    "MISTRAL_SOURCE_SELECTION_MODEL", MISTRAL_ANALYSIS_MODEL
 ).strip()
 SOURCE_SELECTION_MODE = os.getenv("SOURCE_SELECTION_MODE", "heuristic").strip().lower()
 MISTRAL_RATE_LIMIT_MAX_RETRIES = int(
@@ -105,6 +252,127 @@ FRENCH_STOPWORDS = {
     "vous",
     "nous",
 }
+QUANTITY_KEYWORDS = {
+    "pourcent",
+    "pourcentage",
+    "pourcentages",
+    "%",
+    "million",
+    "millions",
+    "milliard",
+    "milliards",
+    "mille",
+    "centaine",
+    "centaines",
+    "dizaine",
+    "dizaines",
+    "budget",
+    "budgets",
+    "euro",
+    "euros",
+    "dollar",
+    "dollars",
+    "habitants",
+    "personnes",
+    "emplois",
+    "chomeurs",
+    "chômage",
+    "chomage",
+    "impot",
+    "impôts",
+    "taxe",
+    "taxes",
+    "age",
+    "ans",
+    "mois",
+    "semaines",
+    "jours",
+    "heures",
+    "kilometres",
+    "kilomètres",
+    "km",
+}
+EVENT_CONTEXT_KEYWORDS = {
+    "guerre",
+    "guerres",
+    "attentat",
+    "attentats",
+    "grève",
+    "greve",
+    "grèves",
+    "greves",
+    "bombardement",
+    "bombardements",
+    "attaque",
+    "attaques",
+    "émeute",
+    "emeute",
+    "émeutes",
+    "emeutes",
+    "manifestation",
+    "manifestations",
+    "crise",
+    "crises",
+    "incendie",
+    "incendies",
+    "explosion",
+    "explosions",
+    "séisme",
+    "seisme",
+    "inondation",
+    "inondations",
+    "épidémie",
+    "epidemie",
+    "pandémie",
+    "pandemie",
+    "confinement",
+    "loi",
+    "projet de loi",
+    "texte de loi",
+    "décret",
+    "decret",
+    "réforme",
+    "reforme",
+    "article",
+    "constitution",
+    "traité",
+    "traite",
+    "accord",
+    "vote",
+    "référendum",
+    "referendum",
+    "sanction",
+    "sanctions",
+}
+EVENT_CONTEXT_PHRASES = {
+    "projet de loi",
+    "texte de loi",
+    "etat d'urgence",
+    "crise sanitaire",
+    "reforme des retraites",
+}
+NON_FACTUAL_PATTERNS = {
+    "je veux",
+    "nous voulons",
+    "je souhaite",
+    "nous souhaitons",
+    "je propose",
+    "nous proposons",
+    "je crois",
+    "je pense",
+    "a mon avis",
+    "à mon avis",
+    "selon moi",
+    "meritent mieux",
+    "méritent mieux",
+    "echec total",
+    "échec total",
+    "plus forte",
+    "plus juste",
+    "plus humain",
+    "plus solidaire",
+    "remettre de l'ordre",
+}
 
 
 def _is_rate_limited_error(exc: Exception) -> bool:
@@ -118,7 +386,7 @@ def _is_rate_limited_error(exc: Exception) -> bool:
 
 
 async def _mistral_json(
-    prompt: str, *, model: str = "mistral-small-latest"
+    prompt: str, *, model: str = MISTRAL_ANALYSIS_MODEL
 ) -> dict[str, Any]:
     max_retries = max(0, MISTRAL_RATE_LIMIT_MAX_RETRIES)
     for attempt in range(max_retries + 1):
@@ -188,13 +456,55 @@ def _is_valid_http_url(url: str) -> bool:
     return stripped.startswith("http://") or stripped.startswith("https://")
 
 
-def _domain_to_organization(url: str) -> str:
+def _normalized_host(url: str) -> str:
     try:
         host = urlparse(url).netloc.lower()
     except Exception:
         host = ""
     if host.startswith("www."):
         host = host[4:]
+    return host
+
+
+def _host_matches_domain(host: str, domain: str) -> bool:
+    return host == domain or host.endswith(f".{domain}")
+
+
+def _source_tier(url: str, claim_type: str = "default") -> int | None:
+    normalized_url = str(url).strip().lower()
+    host = _normalized_host(normalized_url)
+    if not host:
+        return None
+    if any(_host_matches_domain(host, blocked) for blocked in BLOCKLIST_DOMAINS):
+        return None
+    allowed_domains = ALLOWED_DOMAINS_BY_CLAIM_TYPE.get(
+        claim_type, ALLOWED_DOMAINS_BY_CLAIM_TYPE["default"]
+    )
+    if any(normalized_url.startswith(prefix) for prefix in TIER_1_ALLOWED_PREFIXES):
+        return 1
+    if any(_host_matches_domain(host, domain) for domain in TIER_1_ALLOWED_DOMAINS):
+        return 1
+    if any(
+        _host_matches_domain(host, domain)
+        for domain in TIER_2_ALLOWED_DOMAINS | CONTEXT_EXTRA_ALLOWED_DOMAINS
+        if domain in allowed_domains
+    ):
+        return 2
+    if any(
+        _host_matches_domain(host, domain)
+        for domain in TIER_3_ALLOWED_DOMAINS | STATISTICS_EXTRA_ALLOWED_DOMAINS
+        if domain in allowed_domains
+    ):
+        return 3
+    return None
+
+
+def _is_allowed_source_url(url: str, claim_type: str = "default") -> bool:
+    return _source_tier(url, claim_type=claim_type) is not None
+
+
+def _domain_to_organization(url: str) -> str:
+    host = _normalized_host(url)
     return host or "source-inconnue"
 
 
@@ -211,6 +521,63 @@ def _extract_numbers(text: str) -> list[str]:
     if not isinstance(text, str):
         return []
     return re.findall(r"\d+(?:[.,]\d+)?", text)
+
+
+def _normalize_for_routing(text: str) -> str:
+    return (text or "").strip().lower()
+
+
+def _token_set(text: str) -> set[str]:
+    return set(_tokenize(_normalize_for_routing(text)))
+
+
+def _contains_quantity_signal(text: str) -> bool:
+    normalized = _normalize_for_routing(text)
+    if not normalized:
+        return False
+    if _extract_numbers(normalized):
+        return True
+    tokens = _token_set(normalized)
+    return any(keyword in tokens for keyword in QUANTITY_KEYWORDS if keyword.isalpha())
+
+
+def _contains_event_context_signal(text: str) -> bool:
+    normalized = _normalize_for_routing(text)
+    if not normalized:
+        return False
+    tokens = _token_set(normalized)
+    if any(keyword in tokens for keyword in EVENT_CONTEXT_KEYWORDS if " " not in keyword):
+        return True
+    return any(phrase in normalized for phrase in EVENT_CONTEXT_PHRASES)
+
+
+def _is_non_factual_statement(affirmation: str, question: str) -> bool:
+    normalized_affirmation = _normalize_for_routing(affirmation)
+    normalized_question = _normalize_for_routing(question)
+    if not normalized_affirmation:
+        return True
+    if any(pattern in normalized_affirmation for pattern in NON_FACTUAL_PATTERNS):
+        return True
+    if (
+        not _contains_quantity_signal(affirmation)
+        and not _contains_event_context_signal(affirmation)
+        and any(
+            pattern in normalized_question
+            for pattern in ["que pensez-vous", "quel est votre sentiment", "quel message", "votre objectif", "comment jugez-vous"]
+        )
+    ):
+        return True
+    return False
+
+
+def _heuristic_route_target(affirmation: str, question: str) -> str | None:
+    if _contains_quantity_signal(affirmation):
+        return "statistique"
+    if _contains_event_context_signal(affirmation):
+        return "contexte"
+    if _is_non_factual_statement(affirmation, question):
+        return "aucun"
+    return None
 
 
 def _heuristic_self_correction(
@@ -365,13 +732,7 @@ def _extract_mistral_web_candidates(response: Any) -> list[dict[str, str]]:
         url = str(candidate.get("url", "")).strip()
         if not _is_valid_http_url(url) or url in seen:
             continue
-        try:
-            host = urlparse(url).netloc.lower()
-        except Exception:
-            host = ""
-        if host.startswith("www."):
-            host = host[4:]
-        if any(host == blocked or host.endswith(f".{blocked}") for blocked in SOCIAL_BLACKLIST):
+        if not _is_allowed_source_url(url):
             continue
         seen.add(url)
         deduped.append(
@@ -381,6 +742,7 @@ def _extract_mistral_web_candidates(response: Any) -> list[dict[str, str]]:
                 "snippet": str(candidate.get("snippet", "")).strip()[:480],
             }
         )
+    deduped.sort(key=lambda item: (_source_tier(item.get("url", "")) or 99, item.get("url", "")))
     return deduped
 
 
@@ -389,18 +751,27 @@ async def _search_relevant_sources(
     assertion: str,
     question: str,
     query: str,
+    claim_type: str = "default",
     search_depth: str = "basic",
     max_results: int = 6,
     exclude_domains: list[str] | None = None,
 ) -> list[dict[str, str]]:
     del search_depth  # Conservé pour compatibilité d'interface.
     excluded = set(exclude_domains or [])
-    excluded.update(SOCIAL_BLACKLIST)
+    excluded.update(BLOCKLIST_DOMAINS)
+    allowed_domains = ALLOWED_DOMAINS_BY_CLAIM_TYPE.get(
+        claim_type, ALLOWED_DOMAINS_BY_CLAIM_TYPE["default"]
+    )
     web_query = (
         f"{query}\n\n"
         f"Affirmation: {assertion}\n"
         f"Question: {question}\n"
-        "Trouve des pages pertinentes qui répondent directement à la vérification."
+        "Trouve des pages pertinentes qui répondent directement à la vérification.\n"
+        "Priorité absolue aux sources institutionnelles et aux médias autorisés fournis.\n"
+        f"Type de claim: {claim_type}\n"
+        f"Domaines autorisés priorité 1: {sorted(TIER_1_ALLOWED_DOMAINS)}\n"
+        f"Domaines autorisés priorité 2: {sorted((TIER_2_ALLOWED_DOMAINS | CONTEXT_EXTRA_ALLOWED_DOMAINS) & allowed_domains)}\n"
+        f"Domaines autorisés priorité 3: {sorted((TIER_3_ALLOWED_DOMAINS | STATISTICS_EXTRA_ALLOWED_DOMAINS) & allowed_domains)}"
     )
     try:
         response = await _mistral_web_search_response(web_query)
@@ -414,17 +785,25 @@ async def _search_relevant_sources(
         url = str(item.get("url", "")).strip()
         if not _is_valid_http_url(url):
             continue
-        try:
-            host = urlparse(url).netloc.lower()
-        except Exception:
-            host = ""
-        if host.startswith("www."):
-            host = host[4:]
-        if any(host == blocked or host.endswith(f".{blocked}") for blocked in excluded):
+        host = _normalized_host(url)
+        if any(_host_matches_domain(host, blocked) for blocked in excluded):
             continue
-        filtered_candidates.append(item)
-        if len(filtered_candidates) >= max_results:
-            break
+        tier = _source_tier(url, claim_type=claim_type)
+        if tier is None:
+            continue
+        filtered_candidates.append(
+            {
+                "url": url,
+                "title": str(item.get("title", "")).strip(),
+                "snippet": str(item.get("snippet", "")).strip()[:480],
+                "tier": str(tier),
+            }
+        )
+
+    filtered_candidates.sort(
+        key=lambda item: (int(item.get("tier", "99")), str(item.get("url", "")))
+    )
+    filtered_candidates = filtered_candidates[:max_results]
 
     candidates: list[dict[str, Any]] = []
     for idx, item in enumerate(filtered_candidates, start=1):
@@ -434,6 +813,7 @@ async def _search_relevant_sources(
                 "url": item["url"],
                 "title": str(item.get("title", "")).strip(),
                 "snippet": str(item.get("snippet", "")).strip()[:480],
+                "tier": int(item.get("tier", "99")),
             }
         )
 
@@ -464,7 +844,9 @@ JSON strict:
     selected_ids: list[int] = []
     if SOURCE_SELECTION_MODE == "llm":
         try:
-            parsed = await _mistral_json(selection_prompt)
+            parsed = await _mistral_json(
+                selection_prompt, model=MISTRAL_SOURCE_SELECTION_MODEL
+            )
             raw_ids = parsed.get("selected_ids", [])
             if isinstance(raw_ids, list):
                 for raw_id in raw_ids:
@@ -618,10 +1000,14 @@ def _enrich_editor_result_with_sources(
 
     explications = enriched.get("explications")
     if isinstance(explications, dict):
+        allowed_keys = {"statistique", "contexte"}
+        for key in list(explications.keys()):
+            if key not in allowed_keys:
+                explications.pop(key, None)
+
         mapping = {
             "statistique": "statistique",
             "contexte": "contexte",
-            "coherence": "coherence",
         }
         for explication_key, agent_name in mapping.items():
             source = _first_source_for_agent(rapports_agents, agent_name)
@@ -643,6 +1029,64 @@ def _enrich_editor_result_with_sources(
                 }
     return enriched
 
+
+def _normalize_banner_metadata(
+    result: dict[str, Any], rapports_agents: list[dict[str, Any]]
+) -> dict[str, Any]:
+    normalized = dict(result)
+    if not normalized.get("afficher_bandeau"):
+        normalized["banner_kind"] = "none"
+        normalized["banner_label"] = ""
+        normalized["banner_color"] = ""
+        return normalized
+
+    verdict = str(normalized.get("verdict_global", "")).strip().lower()
+    agent_names = {
+        str(report.get("agent", "")).strip().lower()
+        for report in rapports_agents
+        if isinstance(report, dict)
+    }
+
+    if agent_names == {"contexte"}:
+        normalized["banner_kind"] = "contexte"
+        normalized["banner_label"] = "Contexte"
+        normalized["banner_color"] = "blue"
+        return normalized
+
+    if verdict in {"vrai", "true", "exact"}:
+        normalized["banner_kind"] = "vrai"
+        normalized["banner_label"] = "Vrai"
+        normalized["banner_color"] = "green"
+        return normalized
+
+    if verdict in {"faux", "false"}:
+        normalized["banner_kind"] = "faux"
+        normalized["banner_label"] = "Faux"
+        normalized["banner_color"] = "red"
+        return normalized
+
+    if verdict in {
+        "exagéré",
+        "exagere",
+        "trompeur",
+        "à nuancer",
+        "a nuancer",
+        "contradictoire",
+    }:
+        normalized["banner_kind"] = "a_nuancer"
+        normalized["banner_label"] = "À nuancer"
+        normalized["banner_color"] = "orange"
+        return normalized
+
+    normalized["banner_kind"] = "contexte" if "contexte" in agent_names else "a_nuancer"
+    normalized["banner_label"] = (
+        "Contexte" if normalized["banner_kind"] == "contexte" else "À nuancer"
+    )
+    normalized["banner_color"] = (
+        "blue" if normalized["banner_kind"] == "contexte" else "orange"
+    )
+    return normalized
+
 # --- AGENT 1 : STATISTIQUES (MODE INVESTIGATION LIBRE) ---
 async def agent_statistique(data):
     print(f"📊 [Agent Stat] Investigation approfondie en cours...")
@@ -656,9 +1100,10 @@ async def agent_statistique(data):
         assertion=data.get("affirmation", ""),
         question=data.get("question_posee", ""),
         query=query_complete,
+        claim_type="statistique",
         search_depth="basic",
         max_results=8,
-        exclude_domains=SOCIAL_BLACKLIST,
+        exclude_domains=list(BLOCKLIST_DOMAINS),
     )
     if not selected_sources:
         return {
@@ -686,7 +1131,7 @@ async def agent_statistique(data):
     
     JSON: {{"agent": "statistique", "verdict": "vrai|faux|...", "analyse_detaillee": "...", "source_index": 1}}"""
     
-    raw = await _mistral_json(prompt)
+    raw = await _mistral_json(prompt, model=MISTRAL_ANALYSIS_MODEL)
     return _sanitize_primary_source(raw_result=raw, sources=selected_sources)
 
 # --- AGENT 2 : RHÉTORIQUE ---
@@ -699,7 +1144,7 @@ async def agent_rhetorique(data):
     
     JSON: {{"agent": "rhetorique", "explication": "..."}}"""
     
-    return await _mistral_json(prompt)
+    return await _mistral_json(prompt, model=MISTRAL_ANALYSIS_MODEL)
 
 # --- AGENT 3 : COHÉRENCE PERSONNELLE ---
 async def agent_coherence_personnelle(data):
@@ -712,9 +1157,10 @@ async def agent_coherence_personnelle(data):
         assertion=data.get("affirmation", ""),
         question=data.get("question_posee", ""),
         query=query,
+        claim_type="contexte",
         search_depth="advanced",
         max_results=8,
-        exclude_domains=SOCIAL_BLACKLIST,
+        exclude_domains=list(BLOCKLIST_DOMAINS),
     )
     if not selected_sources:
         return {
@@ -737,7 +1183,7 @@ async def agent_coherence_personnelle(data):
     
     JSON: {{"agent": "coherence", "explication": "...", "source_index": 1}}"""
     
-    raw = await _mistral_json(prompt)
+    raw = await _mistral_json(prompt, model=MISTRAL_ANALYSIS_MODEL)
     return _sanitize_primary_source(raw_result=raw, sources=selected_sources)
 
 # --- AGENT 4 : CONTEXTE (MODE INVESTIGATION LIBRE) ---
@@ -752,9 +1198,10 @@ async def agent_contexte(data):
         assertion=data.get("affirmation", ""),
         question=data.get("question_posee", ""),
         query=query_complete,
+        claim_type="contexte",
         search_depth="basic",
         max_results=8,
-        exclude_domains=SOCIAL_BLACKLIST,
+        exclude_domains=list(BLOCKLIST_DOMAINS),
     )
     if not selected_sources:
         return {
@@ -782,15 +1229,100 @@ async def agent_contexte(data):
     
     JSON: {{"agent": "contexte", "analyse_detaillee": "...", "source_index": 1}}"""
     
-    raw = await _mistral_json(prompt)
+    raw = await _mistral_json(prompt, model=MISTRAL_ANALYSIS_MODEL)
     return _sanitize_primary_source(raw_result=raw, sources=selected_sources)
 
-# --- ROUTEUR (CORRIGÉ POUR DÉTECTER LES MOTS QUANTITATIFS) ---
+# --- TRADUCTEUR / NETTOYEUR STRICT AVANT ROUTAGE ---
+async def agent_traducteur(data):
+    affirmation = data.get("affirmation", "")
+    contexte_precedent = data.get("contexte_precedent", "")
+    if not affirmation.strip():
+        return {
+            "affirmation_propre": affirmation,
+            "contradiction_detectee": False,
+            "decision_source": "empty_input",
+        }
+
+    prompt = f"""Tu es un nettoyeur ultra-strict avant routage pour un système de fact-checking en direct.
+
+PHRASE ACTUELLE:
+"{affirmation}"
+
+CONTEXTE PRECEDENT:
+"{contexte_precedent}"
+
+MISSION:
+- Tu dois nettoyer la phrase UNIQUEMENT s'il existe une contradiction explicite a l'interieur de la phrase actuelle.
+- Cas principal vise: l'orateur donne une valeur, puis se corrige juste apres avec une autre valeur qui remplace la premiere.
+- Si une correction remplace une version precedente, conserve UNIQUEMENT la version finale corrigee.
+
+INTERDICTIONS ABSOLUES:
+- Ne resume pas.
+- Ne paraphrase pas.
+- Ne reformule pas pour faire "plus propre".
+- N'ajoute aucun mot qui n'est pas necessaire pour conserver la version finale.
+- N'utilise pas le contexte precedent pour fusionner, completer ou reecrire la phrase actuelle.
+- Si la phrase actuelle n'a PAS de contradiction explicite, renvoie-la a l'identique.
+- Si la phrase actuelle ajoute seulement une precision, une nuance, un exemple ou une reformulation non contradictoire, renvoie-la a l'identique.
+
+CONTRADICTION EXPLICITE = OUI seulement si la phrase actuelle contient un signal clair de remplacement, par exemple:
+- "non", "non pardon", "je corrige", "je me corrige", "plutot", "ou plutot", "enfin", "je voulais dire"
+- une seconde valeur incompatible qui remplace clairement la premiere
+
+CONTRADICTION EXPLICITE = NON si:
+- la phrase developpe simplement la meme idee
+- la seconde partie precise la premiere sans l'annuler
+- il y a deux chiffres differents qui peuvent coexister
+- le contexte precedent suggere une contradiction mais la phrase actuelle seule ne l'exprime pas clairement
+
+EXEMPLES:
+- "Il y a 300 000 chomeurs, non pardon 3 millions." -> garder "Il y a 3 millions de chomeurs."
+- "Le texte date de 2023, ou plutot de 2024." -> garder "Le texte date de 2024."
+- "Il y a 3 millions de chomeurs et 8 % de taux de chomage." -> ne rien changer
+- "La loi a ete votee hier et promulguee ce matin." -> ne rien changer
+
+Renvoie UNIQUEMENT ce JSON strict:
+{{
+  "affirmation_propre": "texte final",
+  "contradiction_detectee": true|false
+}}
+"""
+    try:
+        parsed = await _mistral_json(prompt, model=MISTRAL_TRANSLATOR_MODEL)
+        cleaned = str(parsed.get("affirmation_propre", affirmation)).strip()
+        if not cleaned:
+            cleaned = affirmation
+        contradiction_detectee = bool(parsed.get("contradiction_detectee", False))
+        if not contradiction_detectee:
+            cleaned = affirmation
+        return {
+            "affirmation_propre": cleaned,
+            "contradiction_detectee": contradiction_detectee,
+            "decision_source": "llm",
+        }
+    except Exception:
+        return {
+            "affirmation_propre": affirmation,
+            "contradiction_detectee": False,
+            "decision_source": "fallback_original",
+        }
+
+# --- ROUTEUR (UN SEUL AGENT, AVEC GARDE-FOUS HEURISTIQUES) ---
 async def agent_routeur(data):
+    affirmation = data.get("affirmation", "")
+    question = data.get("question_posee", "")
+    heuristic_target = _heuristic_route_target(affirmation, question)
+    if heuristic_target:
+        return {
+            "affirmation_propre": affirmation,
+            "agent_cible": heuristic_target,
+            "decision_source": "heuristic",
+        }
+
     prompt = f"""Tu es le routeur d'un système de fact-checking en direct.
 
     PHRASE ACTUELLE A EVALUER (UNE SEULE PHRASE):
-    '{data.get('affirmation', '')}'
+    '{affirmation}'
 
     CONTEXTE PRECEDENT (INFO SEULEMENT, NE JAMAIS FACT-CHECKER CETTE PARTIE):
     '{data.get('contexte_precedent', '')}'
@@ -799,50 +1331,60 @@ async def agent_routeur(data):
     1. Tu fact-checkes UNIQUEMENT la phrase actuelle.
     2. Tu n'as pas le droit de fusionner plusieurs phrases.
     3. Le contexte sert uniquement a detecter une correction, retractation ou redondance.
-    4. Si la phrase actuelle corrige/annule une phrase precedente, mets tous les run_* a false.
+    4. Si la phrase actuelle corrige/annule une phrase precedente, choisis "aucun".
     5. `affirmation_propre` doit rester une reformulation concise de la phrase actuelle uniquement.
+    6. Tu dois choisir EXACTEMENT UN agent parmi "statistique", "contexte", "aucun".
+    7. PRIORITE ABSOLUE: si la phrase contient un chiffre, un pourcentage, un montant, une quantité, une duree, une distance ou une comparaison quantitative, choisis "statistique".
+    8. Cette priorite s'applique MEME si la phrase parle aussi d'une guerre, d'un attentat, d'une greve, d'un bombardement, d'une loi, d'un decret, d'une reforme ou d'un vote.
+    9. Choisis "contexte" seulement s'il n'y a PAS de signal quantitatif et que la phrase parle d'un evenement ponctuel, d'un contexte historique, d'une guerre, d'un attentat, d'une greve, d'un bombardement, d'une attaque, d'une crise, d'un texte de loi, d'un decret, d'une reforme ou d'un vote.
+    10. Si la phrase est une opinion, un slogan, une intention politique, une appreciation subjective ou une formule vague non verifiable, choisis "aucun".
+    11. N'utilise jamais "rhetorique" ni "coherence_personnelle". Ils sont hors scope.
+    12. Si un chiffre et un evenement sont tous les deux presents, choisis toujours "statistique".
 
     Routage:
-    - 'run_stats' : TRUE pour chiffres, pourcentages, budgets, economie, ou quantifications absolues.
-    - 'run_rhetorique' : TRUE si une question a ete posee et que la phrase actuelle esquive.
-    - 'run_coherence_personnelle' : TRUE si la phrase actuelle engage la coherence des declarations de la personne.
-    - 'run_contexte' : TRUE pour evenement/law/contexte verifiable, mais pas pour un pur chiffre deja traite par stats.
+    - "statistique" pour chiffres, pourcentages, budgets, economie, quantites, ordres de grandeur, durees, distances, volumes, comparaisons numeriques.
+    - "contexte" pour evenement ponctuel, contexte historique, guerre, attentat, greve, bombardement, texte de loi, decret, reforme, vote, decision publique.
+    - "aucun" si la phrase ne doit pas etre fact-checkee, notamment opinion, slogan, promesse, intention, jugement de valeur, formule vague.
 
     Renvoie UNIQUEMENT ce JSON strict :
     {{
       "affirmation_propre": "La phrase actuelle reformulee",
-      "run_stats": bool,
-      "run_rhetorique": bool,
-      "run_coherence_personnelle": bool,
-      "run_contexte": bool
+      "agent_cible": "statistique|contexte|aucun"
     }}
     """
     
-    return await _mistral_json(prompt)
+    return await _mistral_json(prompt, model=MISTRAL_ROUTER_MODEL)
 
 # --- EXÉCUTEUR PARALLÈLE ---
 async def executer_analyse_parallele(data):
     print(f"🚦 PHRASE ACTUELLE : '{data['affirmation'][:60]}...'")
-    
-    routage = await agent_routeur(data)
-    affirmation_propre = routage.get('affirmation_propre', data['affirmation'])
+
+    traduction = await agent_traducteur(data)
+    affirmation_propre = traduction.get('affirmation_propre', data['affirmation'])
+    print(
+        f"🧼 NETTOYAGE : contradiction={traduction.get('contradiction_detectee', False)} "
+        f"via {traduction.get('decision_source', 'unknown')}"
+    )
     print(f"✨ TEXTE NETTOYÉ : '{affirmation_propre}'")
+
+    data_traduite = data.copy()
+    data_traduite['affirmation'] = affirmation_propre
+
+    routage = await agent_routeur(data_traduite)
+    affirmation_propre = routage.get('affirmation_propre', affirmation_propre)
+    agent_cible = str(routage.get("agent_cible", "aucun")).strip().lower()
+    print(f"🧭 ROUTAGE : agent_cible='{agent_cible}' via {routage.get('decision_source', 'llm')}")
     
     data_propre = data.copy()
     data_propre['affirmation'] = affirmation_propre 
-    
-    taches_a_lancer = []
-    if routage.get("run_stats"): taches_a_lancer.append(agent_statistique(data_propre))
-    if routage.get("run_rhetorique"): taches_a_lancer.append(agent_rhetorique(data_propre))
-    if routage.get("run_coherence_personnelle"): taches_a_lancer.append(agent_coherence_personnelle(data_propre))
-    if routage.get("run_contexte"): taches_a_lancer.append(agent_contexte(data_propre))
-        
-    if not taches_a_lancer:
-        return [] 
-    
-    print(f"🚀 EXÉCUTION : {len(taches_a_lancer)} agent(s) sur l'affirmation propre...")
-    rapports = await asyncio.gather(*taches_a_lancer)
-    return rapports
+
+    if agent_cible == "statistique":
+        print("🚀 EXÉCUTION : agent_statistique")
+        return [await agent_statistique(data_propre)]
+    if agent_cible == "contexte":
+        print("🚀 EXÉCUTION : agent_contexte")
+        return [await agent_contexte(data_propre)]
+    return []
 
 # --- LE NOUVEAU RÉDACTEUR EN CHEF (ÉDITEUR) ---
 async def agent_editeur(contexte_precedent, affirmation_actuelle, rapports_agents):
@@ -867,6 +1409,7 @@ async def agent_editeur(contexte_precedent, affirmation_actuelle, rapports_agent
     - Verdict Nuancé : Détermine la vérité globale de l'affirmation à l'instant T (ex: Vrai, Faux, Exagéré, Trompeur, À nuancer, Contradictoire).
     - Synthèse TV : Les agents ont fourni de longues analyses. Compresse leur travail en EXACTEMENT DEUX PHRASES concises et percutantes pour l'affichage final, en ajoutant la nuance nécessaire par rapport au contexte.
     - Important: quand tu cites une source dans "explications", fournis TOUJOURS un lien URL HTTP(S) correspondant.
+    - N'inclus JAMAIS les cles "rhetorique" ou "coherence". Seules "statistique" et "contexte" sont autorisees.
     
     FORMAT JSON STRICT ATTENDU :
     {{
@@ -883,18 +1426,13 @@ async def agent_editeur(contexte_precedent, affirmation_actuelle, rapports_agent
             "source": "Nom de la source",
             "url": "https://..."
          }},
-         "rhetorique": "Explication courte si esquive",
-         "coherence": {{
-            "texte": "Explication courte si contradiction",
-            "source": "Nom de la source",
-            "url": "https://..."
-         }}
+         
       }}
     }}
-    NOTE : N'inclus dans 'explications' que les clés des agents qui ont fourni une analyse utile.
+    NOTE : N'inclus dans 'explications' que les cles "statistique" et/ou "contexte" si elles sont utiles.
     """
     
-    return await _mistral_json(prompt)
+    return await _mistral_json(prompt, model=MISTRAL_EDITOR_MODEL)
 
 @activity.defn
 async def analyze_debate_line(current_json: dict, last_minute_json: dict) -> dict:
@@ -945,6 +1483,7 @@ async def analyze_debate_line(current_json: dict, last_minute_json: dict) -> dic
                 "raison": "Resultat editeur invalide.",
             }
         resultat_final = _enrich_editor_result_with_sources(resultat_final, rapports_bruts)
+        resultat_final = _normalize_banner_metadata(resultat_final, rapports_bruts)
         if resultat_final.get("afficher_bandeau") and not resultat_final.get("sources"):
             resultat_final["afficher_bandeau"] = False
             resultat_final["raison"] = (
@@ -956,6 +1495,7 @@ async def analyze_debate_line(current_json: dict, last_minute_json: dict) -> dic
                     if isinstance(value, dict):
                         value.pop("source", None)
                         value.pop("url", None)
+            resultat_final = _normalize_banner_metadata(resultat_final, rapports_bruts)
         
         return resultat_final
 
@@ -1032,7 +1572,7 @@ Renvoie UNIQUEMENT ce JSON strict:
 }}
 """
     try:
-        parsed = await _mistral_json(prompt)
+        parsed = await _mistral_json(prompt, model=MISTRAL_CORRECTION_MODEL)
         next_is_correction = bool(parsed.get("next_is_correction", False))
         try:
             confidence = float(parsed.get("confidence", 0.0))
